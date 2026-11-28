@@ -73,7 +73,9 @@ h2{font-size:clamp(40px,4.8vw,76px)!important;line-height:1.06!important;font-we
 dialog{margin:auto;width:min(360px,90vw);background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:24px;padding:18px}
 dialog::backdrop{background:#000b}
 dialog h3{font:600 22px var(--font),serif;margin-bottom:12px}
-dialog .slot{aspect-ratio:9/16;max-height:60vh;margin:0 auto 14px;border:1px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--moss);text-align:center;padding:20px}
+dialog.wide{width:min(960px,94vw)}
+dialog video{display:block;width:100%;max-height:68vh;margin:0 auto 14px;border-radius:14px;background:#000}
+#viderr{color:var(--moss);margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -89,7 +91,7 @@ dialog .slot{aspect-ratio:9/16;max-height:60vh;margin:0 auto 14px;border:1px das
 </header>
 
 <div id="rail"></div>
-<dialog id="vid" aria-labelledby="vidname"><h3 id="vidname"></h3><div class="slot" id="vidslot"></div><button id="vidclose"></button></dialog>
+<dialog id="vid" aria-labelledby="vidname"><h3 id="vidname"></h3><video id="vidplay" controls playsinline preload="none"></video><p id="viderr" hidden></p><button id="vidclose"></button></dialog>
 <main>
 <section class="scene hero" data-art="dk"><div class="txt">
   <h1>Deniz<br>Kıran</h1>
@@ -102,13 +104,13 @@ dialog .slot{aspect-ratio:9/16;max-height:60vh;margin:0 auto 14px;border:1px das
     <div class="meta"><span data-en="Demo on Steam">Steam'de demo</span><a href="https://store.steampowered.com/app/4749540" target="_blank" rel="noopener" data-en="Open on Steam">Steam'de aç</a></div></div></section>
 <section class="scene p" data-art="pinball" aria-label="pinball"><div class="txt"><h2>Pinball Siege: Castle Defense</h2>
     <p data-en="Pinball meets castle defense: knock back the invading army with your ball and flippers.">Pinbol ile kale savunması: istilacı orduyu top ve flipperlarla geri püskürt.</p>
-    <div class="meta"><span data-en="Mobile, in development">Mobil, geliştirme sürecinde</span><button class="watch" data-en="Watch video">Videoyu izle</button></div></div></section>
+    <div class="meta"><span data-en="Mobile, in development">Mobil, geliştirme sürecinde</span><button class="watch" data-video="pinball.mp4" data-en="Watch video">Videoyu izle</button></div></div></section>
 <section class="scene p" data-art="magnet" aria-label="magnet"><div class="txt"><h2 data-en="Magnet prototype">Mıknatıs prototipi</h2>
     <p data-en="Drag a giant magnet around a scrapyard, pull in metal and grow from screws to buses.">Hurdalıkta dev bir mıknatısı sürükle, metalleri çek; vidadan otobüse doğru büyü.</p>
-    <div class="meta"><span data-en="Mobile, in development">Mobil, geliştirme sürecinde</span><button class="watch" data-en="Watch video">Videoyu izle</button></div></div></section>
+    <div class="meta"><span data-en="Mobile, in development">Mobil, geliştirme sürecinde</span><button class="watch" data-video="miknatis.mp4" data-en="Watch video">Videoyu izle</button></div></div></section>
 <section class="scene p" data-art="ball" aria-label="ball"><div class="txt"><h2>Poolshot</h2>
     <p data-en="First-person arcade billiards: fire the cue ball with a shotgun. A team course project.">Birinci şahıs arcade bilardo: beyaz topu pompalı tüfekle ateşle. Ekip halinde ders projesi.</p>
-    <div class="meta"><span data-en="PC, in development">PC, geliştiriliyor</span></div></div></section>
+    <div class="meta"><span data-en="PC, in development">PC, geliştiriliyor</span><button class="watch" data-video="poolshot.mp4" data-en="Watch video">Videoyu izle</button></div></div></section>
 <section class="scene p" data-art="globe" aria-label="globe"><div class="txt"><h2>Countryle</h2>
     <p data-en="Guess the country using distance and direction clues, alone or in a 1v1 race.">Mesafe ve yön ipuçlarıyla ülkeyi bul; tek başına ya da 1v1 yarışta.</p>
     <div class="meta"><span data-en="Web game">Web oyunu</span><a href="https://countryle.sekki.workers.dev/" target="_blank" rel="noopener" data-en="Visit">Git</a></div></div></section>
@@ -378,7 +380,11 @@ copy.onclick=async()=>{try{await navigator.clipboard.writeText('contact.denizkra
 names();
 
 const vid=document.getElementById('vid');
-document.querySelectorAll('.watch').forEach(b=>b.onclick=()=>{vidname.textContent=b.closest('.scene').querySelector('h2').textContent;vidslot.textContent=en?'The game video will play here.':'Oyun videosu burada oynayacak.';vidclose.textContent=en?'Close':'Kapat';vid.showModal()});
+const vp=document.getElementById('vidplay'),ve=document.getElementById('viderr');
+document.querySelectorAll('.watch').forEach(b=>b.onclick=()=>{vidname.textContent=b.closest('.scene').querySelector('h2').textContent;vidclose.textContent=en?'Close':'Kapat';ve.hidden=true;vp.hidden=false;vid.classList.remove('wide');vp.src=b.dataset.video;vid.showModal();vp.play().catch(()=>{})});
+vp.onloadedmetadata=()=>vid.classList.toggle('wide',vp.videoWidth>vp.videoHeight);
+vp.onerror=()=>{if(!vp.getAttribute('src'))return;vp.hidden=true;ve.hidden=false;ve.textContent=en?'The video could not be loaded.':'Video yüklenemedi.'};
+vid.onclose=()=>{vp.pause();vp.removeAttribute('src');vp.load()};
 vidclose.onclick=()=>vid.close();vid.onclick=e=>{if(e.target===vid)vid.close()};
 </script>
 </body>
