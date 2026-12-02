@@ -18,6 +18,27 @@ body{background:var(--bg);color:var(--text);font:400 17px/1.65 var(--font),syste
 .scene .txt{position:relative;z-index:2}
 @media(max-width:820px){#bgv.on{opacity:calc(var(--o,.3)*.75)}}
 @media(prefers-reduced-motion:reduce){#bgv{display:none}}
+#bga{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .7s;overflow:hidden}
+#bga.on{opacity:1}
+#bga>*{position:absolute;inset:0;width:100%;height:100%}
+.ch{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);transform:perspective(900px) rotateX(58deg) scale(1.9) translateY(-6%);transform-origin:50% 60%;animation:chd 40s linear infinite}
+.ch i{background:rgba(143,227,208,.1)}.ch i.d{background:transparent}
+@keyframes chd{to{transform:perspective(900px) rotateX(58deg) scale(1.9) translateY(-6%) rotateZ(360deg)}}
+.pc{position:absolute;font-size:clamp(90px,16vw,220px);color:rgba(143,227,208,.14);animation:pcf 14s ease-in-out infinite alternate;line-height:1}
+@keyframes pcf{to{transform:translateY(-6vh) rotate(8deg)}}
+.wt{display:grid;gap:10px;padding:5vh 4vw;align-content:center;justify-content:center}
+.wt i{display:grid;place-items:center;border:2px solid rgba(143,227,208,.18);border-radius:6px;font:700 clamp(22px,4vw,48px) Inter,sans-serif;color:rgba(238,248,248,.5);font-style:normal;animation:wtf 6s ease-in-out infinite}
+@keyframes wtf{0%,20%{background:transparent}30%,70%{background:var(--tc)}85%,100%{background:transparent}}
+.gt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:8vh 6vw}
+.gt i{border:2px solid rgba(143,227,208,.2);border-radius:14px;animation:gtf 7s ease-in-out infinite;font:700 clamp(14px,2vw,22px) Inter,sans-serif;color:rgba(238,248,248,.55);font-style:normal;display:grid;place-items:center}
+@keyframes gtf{0%,25%{background:transparent}35%,65%{background:rgba(143,227,208,.22)}80%,100%{background:transparent}}
+.tm{font:500 clamp(13px,1.6vw,20px)/1.9 ui-monospace,Menlo,Consolas,monospace;color:rgba(143,227,208,.26);padding:0 6vw;white-space:pre}
+.tm div{animation:tms 36s linear infinite}
+@keyframes tms{to{transform:translateY(-50%)}}
+.wt,.gt{left:42%!important;width:58%!important}
+@media(max-width:820px){.wt,.gt{left:0!important;width:100%!important;top:-18%!important}.tm{padding:0 4vw}}
+.gl svg{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){#bga{display:none}}
 a{color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(18px,4vw,56px)}
 header strong{font-weight:700;font-stretch:115%}
@@ -84,7 +105,7 @@ dialog video{display:block;width:100%;max-height:68vh;margin:0 auto 14px;border-
 </style>
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas><video id="bgv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+<canvas id="gl" aria-hidden="true"></canvas><div id="bga" aria-hidden="true"></div><video id="bgv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 <header>
  <strong>Deniz Kıran</strong>
  <nav>
@@ -330,7 +351,18 @@ scenes.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML='<sp
 function names(){scenes.forEach((s,i)=>{const t=i===0?(en?'Top':'Giriş'):s.querySelector('h2').textContent;rail.children[i].firstChild.textContent=t;rail.children[i].setAttribute('aria-label',t)})}
 function position(){const y=scrollY;let i=0;while(i<scenes.length-1&&scenes[i+1].offsetTop<=y+1)i++;if(i>=scenes.length-1)return[scenes.length-2,1];const a=scenes[i].offsetTop,b=scenes[i+1].offsetTop;return[i,Math.max(0,Math.min(1,(y-a)/(b-a)))]}
 const BG={pinball:'pinball2',magnet:'miknatis',rails:'rails',ball:'poolshot',street:'street'},bgv=document.getElementById('bgv'),lite=(navigator.connection||{}).saveData;
-function bg(k){const f=BG[k];if(!f||lite||matchMedia('(prefers-reduced-motion:reduce)').matches){bgv.classList.remove('on');setTimeout(()=>{if(!bgv.classList.contains('on'))bgv.pause()},750);return}
+
+const bga=document.getElementById('bga');let bgak='';
+const RR=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const GA={
+pawn:()=>'<div class="ch">'+RR(64,i=>'<i class="'+(((i>>3)+i)%2?'d':'')+'"></i>')+'</div>'+['♞:6vw:8vh','♜:70vw:55vh','♛:42vw:62vh','♟:84vw:10vh','♝:20vw:58vh'].map((p,j)=>{const[a,x,y]=p.split(':');return`<span class="pc" style="left:${x};top:${y};animation-delay:-${j*3}s">${a}</span>`}).join(''),
+football:()=>{const w='MESSIRONALDOHAALANDMBAPPEYAMALSALAH',c=['rgba(143,227,208,.28)','rgba(232,211,143,.26)','rgba(80,110,130,.4)'];return'<div class="wt" style="grid-template-columns:repeat(5,minmax(0,min(11vw,96px)));grid-auto-rows:minmax(0,min(11vw,96px))">'+RR(30,i=>`<i style="--tc:${c[(i*7+(i>>2))%3]};animation-delay:-${(i%5)*.35+(i/5|0)*1.1}s">${w[(i*5+3)%w.length]}</i>`)+'</div>'},
+grid:()=>{const t=['Real Madrid','Brazil','Messi','Premier League','Haaland','Barcelona','Arsenal','Mbappé','Galatasaray'];return'<div class="gt">'+RR(9,i=>`<i style="animation-delay:-${(i*2.3)%7}s">${t[i]}</i>`)+'</div>'},
+globe:()=>{const e=RR(6,i=>`<ellipse cx="500" cy="500" ry="360" fill="none" stroke="rgba(143,227,208,.22)" stroke-width="2"><animate attributeName="rx" values="360;0;360" dur="${18+i*0}s" begin="-${i*3}s" repeatCount="indefinite"/></ellipse>`),l=RR(5,i=>`<ellipse cx="500" cy="${500+(i-2)*130}" rx="${Math.sqrt(360*360-((i-2)*130)**2)}" ry="${14+Math.abs(i-2)*0}" fill="none" stroke="rgba(143,227,208,.18)" stroke-width="2"/>`),d=RR(7,i=>`<circle cx="${380+(i*97)%260}" cy="${360+(i*131)%300}" r="9" fill="rgba(232,211,143,.7)"><animate attributeName="r" values="4;16;4" dur="${3+i%3}s" begin="-${i}s" repeatCount="indefinite"/></circle>`);return`<div class="gl"><svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"><circle cx="500" cy="500" r="360" fill="none" stroke="rgba(143,227,208,.3)" stroke-width="3"/>${e}${l}${d}</svg></div>`},
+term:()=>{const L=['> sekki --voice on','mic: listening...','user: "Unity projesini aç"','> pc.open("Unity Hub")','ok: project loaded (2022.3)','user: "sahneye bir küp ekle"','> unity.create("Cube")','ok: Cube added','user: "Blender\'da modeli dışa aktar"','> blender.export("model.fbx")','ok: exported','tts: "Hazır, başka bir şey?"'];const t=L.join('\n');return`<div class="tm"><div>${t}\n${t}</div></div>`}};
+function ga(k){const f=GA[k];if(!f||matchMedia('(prefers-reduced-motion:reduce)').matches){bga.classList.remove('on');return}
+ if(bgak!==k){bgak=k;bga.classList.remove('on');setTimeout(()=>{if(bgak===k){bga.innerHTML=f();bga.classList.add('on')}},360)}else bga.classList.add('on')}
+function bg(k){if(!BG[k])ga(k);else{bga.classList.remove('on');bgak=''}const f=BG[k];if(!f||lite||matchMedia('(prefers-reduced-motion:reduce)').matches){bgv.classList.remove('on');setTimeout(()=>{if(!bgv.classList.contains('on'))bgv.pause()},750);return}
  const u='videos/'+f+'.mp4';if(bgv.dataset.f!==f){bgv.dataset.f=f;bgv.style.setProperty('--o',f==='street'?.16:f==='rails'?.24:.3);bgv.classList.remove('on');bgv.src=u;bgv.load()}
  const go=()=>{if(bgv.dataset.f===f){bgv.play().then(()=>bgv.classList.add('on')).catch(()=>{})}};if(bgv.readyState>=2)go();else bgv.oncanplay=go}
 let active=-1;function mark(i){if(i===active)return;active=i;bg(keys[i]);scenes.forEach((s,k)=>{s.classList.toggle('on',k===i);rail.children[k].classList.toggle('on',k===i)})}
